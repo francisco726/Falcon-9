@@ -26,9 +26,10 @@ temperatures = data["T_K"].to_numpy(dtype=np.float64)
 pressures = data["P_mb"].to_numpy(dtype=np.float64) * 100.0     # Já convertido para Pa
 densities = data["rho_kg_m3"].to_numpy(dtype=np.float64)
 
-# Mais exato, porque as duas propriedades não decaem de forma linear, mas sim exponencial 
-log_pressures = np.log(pressures)                               # logaritmo natural do valor da coluna das pressões
-log_densities = np.log(densities)                               # logaritmo natural do valor da coluna das densidades
+# A pressão e a densidade decaem de forma aproximadamente exponencial,
+# logo o seu logaritmo é aproximadamente linear e interpola-se melhor
+log_pressures = np.log(pressures)                               # logaritmo natural da coluna das pressões
+log_densities = np.log(densities)                               # logaritmo natural da coluna das densidades
 
 # ==========================================
 # ATMOSPHERIC PROPERTIES (np.interp)

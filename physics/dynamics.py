@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 from math import cos, sin, isfinite
 
@@ -15,7 +14,7 @@ class StateDerivative:
 
 
 # State derivatives (derivadas do estado) representam a taxa de variação das variáveis que descrevem o estado do foguete ao longo do tempo
-def calculate_state_derivative(                       
+def calculate_state_derivative(
     state,
     thrust,
     thrust_angle,                    # ângulo com a horizontal

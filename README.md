@@ -31,12 +31,51 @@ O primeiro estágio é modelado com nove motores Merlin 1D, utilizando parâmetr
 
 ## Tecnologias Utilizadas
 - Python
-- NumPy
-- SciPy
+- NumPy, SciPy, pandas
 - Matplotlib
+- PySide6 (interface gráfica, opcional)
+
+## Como correr
+Sempre a partir da raiz do projeto:
+
+```bash
+pip install -r requirements.txt          # só a simulação e os testes
+pip install -r requirements-gui.txt      # inclui a interface gráfica (PySide6)
+
+python main.py                           # interface gráfica
+python main.py --cli                     # análise em linha de comandos + gráficos
+python main.py --cli --no-show           # idem, só grava os PNG em results/
+pytest                                   # testes
+```
 
 ## Estrutura do Projeto
+```
+main.py            ponto de entrada (GUI por defeito, --cli para a análise em texto)
+cli.py             análise em linha de comandos: métricas, comparação, sensibilidades, gráficos
+config/mission.py  massas (INPUT), programa de voo e valores reais a comparar
+data/              dados do Falcon 9 e atmosfera 1976 (CSV)
+models/            State, Engine, Vehicle, MassBudget
+physics/           atmosfera, gravidade, aerodinâmica, dinâmica (equações do movimento)
+simulation/        ascent (guiagem), events (MECO), integrator (solve_ivp), recovery (por fazer)
+analysis/          metrics (Max Q, G máx, Δv), validation (dados reais), plots (matplotlib)
+gui/               runner (ponte para o solver, sem Qt) e main_window (PySide6)
+tests/             testes da física, da simulação e da GUI
+```
+
 O código está organizado em módulos, separando a configuração do veículo, os modelos físicos, a dinâmica e a lógica de simulação, de forma a promover a modularidade e facilitar futuras extensões.
+
+## Modelo da subida
+- Plano vertical 2D, Terra plana, sem rotação da Terra nem vento.
+- Tração T = estrangulamento · T_vácuo − p · A_e; caudal fixo por motor (Isp no vácuo).
+- Arrasto com Cd(Mach) interpolado de uma tabela; atmosfera 1976 (log-interpolação de p e ρ).
+- Guiagem: subida vertical, *pitch kick*, transição para *gravity turn* (tração alinhada com a velocidade).
+- A massa à descolagem e o propelente queimado são **inputs** (`MassBudget`); o MECO dispara quando a massa chega à massa de burnout.
+- Balanço de Δv: ideal (vácuo) − pressão ambiente − gravidade − arrasto − direção = velocidade final.
+
+## Hipóteses por calibrar (marcadas `ASSUMPTION` em `config/mission.py` e `data/falcon9.py`)
+Curva Cd(Mach) (forma genérica, sem fonte), *pitch kick* e tempo de subida vertical, perfil de estrangulamento
+perto do Max Q, limite de aceleração, estrangulamento mínimo, reserva de propelente e massa à descolagem.
+Devem ser calibradas com a telemetria da missão Starlink escolhida (`RealFlightReference` e `data/real_flight.csv`).
 
 ## Nota
 Esta simulação tem fins académicos. Baseia-se em informação pública, aproximações e pressupostos de modelação, não pretendendo reproduzir integralmente os modelos proprietários, os sistemas de controlo ou os procedimentos operacionais reais da SpaceX.

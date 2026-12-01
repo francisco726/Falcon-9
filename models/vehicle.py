@@ -88,7 +88,7 @@ class Vehicle:
 
 
 def create_falcon9_first_stage():
-    """Falcon 9 (1.º andar) a partir de data/falcon9.py, com Cd constante até haver tabela Cd(Mach)."""
+    """Falcon 9 (1.º andar) a partir de data/falcon9.py, com a tabela Cd(Mach) de data/falcon9.py."""
     from data import falcon9 as f9
 
     engine = Engine(
@@ -102,6 +102,6 @@ def create_falcon9_first_stage():
         name="Falcon 9 Block 5 - first stage",
         engine=engine,
         reference_area=f9.reference_area,
-        mach_table=(0.0, 10.0),
-        cd_table=(f9.cd_constant, f9.cd_constant)
+        mach_table=f9.mach_table,
+        cd_table=f9.cd_table
     )

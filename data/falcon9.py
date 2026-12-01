@@ -3,7 +3,7 @@ import math
 # ==========================================
 # FALCON 9 - GENERAL PROPERTIES
 # ==========================================
-initial_mass = 549054             # kg (liftoff mass)
+initial_mass = 549054             # kg (liftoff mass) - valor de referência; a massa é INPUT da simulação (config/mission.py)
 
 diameter = 3.7                    # m
 vehicle_length = 69.8             # m
@@ -63,10 +63,22 @@ first_stage_average_mass_flow_rate = propellant_mass_first_stage / first_stage_b
 # ==========================================
 # AERODYNAMIC PROPERTIES
 # ==========================================
-reference_area = math.pi * fairing_diameter**2 / 4         # m^2
+reference_area = math.pi * fairing_diameter**2 / 4         # m^2 (secção máxima: carenagem)
 
-# Cd(Mach) ILUSTRATIVO: forma típica de um lançador esbelto (estimativa, sem fonte)
+cd_constant = 0.35                                         # Cd constante (só para comparação)
+
+# Cd(Mach) ILUSTRATIVO: forma típica de um lançador esbelto (estimativa SEM FONTE).
+# A forma vem do comportamento geral (subsónico ~constante, pico transónico, descida no supersónico);
+# a magnitude (cd_subsonic) é para CALIBRAR com a telemetria. Referido a reference_area.
 mach_table = (0.0, 0.5, 0.8, 0.95, 1.05, 1.2, 1.5, 2.0, 3.0, 4.0, 5.0, 8.0)
 cd_shape   = (1.00, 1.00, 1.17, 1.60, 2.30, 2.20, 1.90, 1.50, 1.10, 0.90, 0.80, 0.70)
-cd_subsonic = 0.30   # a calibrar com a telemetria
+cd_subsonic = 0.30
 cd_table = tuple(cd_subsonic * s for s in cd_shape)
+
+
+# ==========================================
+# PHYSICAL CONSTANTS (referência; as usadas no código estão em physics/gravity.py)
+# ==========================================
+g0 = 9.80665                                               # m/s^2
+earth_radius = 6371000                                     # m
+earth_mu = 3.986004418e14                                  # m^3/s^2

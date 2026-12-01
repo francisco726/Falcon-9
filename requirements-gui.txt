@@ -1,1 +1,2 @@
-numpy\nscipy\npandas\nmatplotlib\nPySide6\n
+-r requirements.txt
+PySide6

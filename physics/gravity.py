@@ -7,7 +7,7 @@ EARTH_RADIUS = 6371000.0                   # m
 
 # Gravidade padrão: constante por definição, usada na definição de Isp (Isp = F / (mdot * g0)).
 # NÃO é a gravidade à superfície do modelo (essa calcula-se com get_gravitic_acceleration(0)).
-STANDARD_GRAVITY = 9.80665                  # m/s^2
+STANDARD_GRAVITY = 9.80665                 # m/s^2
 
 
 # ==========================================
