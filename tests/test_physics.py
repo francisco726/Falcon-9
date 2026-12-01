@@ -1,14 +1,34 @@
-from physics import (atmosphere,
-                     gravity,
-                     aerodynamics,
-                     dynamics)
+import unittest
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from physics import atmosphere, gravity
 
 
-altura = float(input("Escreve a altura: "))
-velocidade = float(input("Escreve a tua velocidade: "))
-print (f"Altura: {altura} m\n"
-       f"Temperatura: {atmosphere.get_air_temperature(altura)} K\n"
-       f"Densidade: {atmosphere.get_air_density(altura)} kg/m3\n"
-       f"Pressão: {atmosphere.get_air_pressure(altura)} Pa\n"
-       f"Velocidade do som: {atmosphere.get_speed_of_sound(altura)} m/s\n"
-       f"Mach: {atmosphere.get_Mach(altura, velocidade)}") 
+class TestPhysics(unittest.TestCase):
+    def test_atmosphere_at_5000_m(self):
+        height = 5000.0
+
+        self.assertAlmostEqual(
+            atmosphere.get_air_temperature(height),
+            255.676,
+            places=3,
+        )
+        self.assertAlmostEqual(
+            atmosphere.get_air_density(height),
+            0.73643,
+            places=5,
+        )
+
+    def test_gravity_at_5000_m(self):
+        acceleration = gravity.get_gravitic_acceleration(5000.0)
+
+        self.assertGreater(acceleration, 9.0)
+        self.assertLess(acceleration, 10.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
