@@ -18,6 +18,8 @@ def test_runner_produces_consistent_gui_data():
     assert 0 < data["events"]["Max Q"] < data["events"]["MECO"]
     assert all(0.0 <= x <= 1.0 and 0.0 <= y <= 1.0 for x, y in data["trajectory_xy"])
     assert "Balanço de Δv" in data["summary_text"]
+    assert {"ambient_pressure_Pa", "engines_active", "chamber_pressure_Pa", "exit_pressure_Pa"} <= set(numeric_lists)
+    assert max(data["chamber_pressure_Pa"]) == pytest.approx(runner.default_nozzle().nominal_chamber_pressure)
 
 
 def test_runner_mass_is_an_input():
@@ -63,5 +65,10 @@ def test_window_runs_a_full_flight():
     assert window.metrics["Mission time"].val.text() == f"{window._t[-1]:.1f}"
     assert window.export.isEnabled()
 
+    last = len(window._t) - 1
+    assert window.engine_view.stats["Throttle"].value.text() == f"{window.results['throttle'][last] * 100:.0f}"
+    assert window.engine_view.stats["Ambient pressure"].value.text() == f"{window.results['ambient_pressure_Pa'][last] / 1e3:.2f}"
+
     window.reset()
     assert window.results is None and window.metrics["Altitude"].val.text() == "—"
+    assert window.engine_view.stats["Expansion"].value.text().startswith("OVER")        # ponto de projeto ao nível do mar

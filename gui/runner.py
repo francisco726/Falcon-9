@@ -14,6 +14,7 @@ from analysis.validation import compare_events, format_comparison
 from config.mission import STARLINK_MISSION
 from models.vehicle import MassBudget, create_falcon9_first_stage
 from physics.gravity import STANDARD_GRAVITY
+from physics.nozzle import NozzleDesign
 from simulation.integrator import simulate
 
 
@@ -52,6 +53,11 @@ def default_inputs():
     )
 
 
+def default_nozzle():
+    """Tubeira do Merlin 1D fechada com os dados do Engine (ver physics/nozzle.py)."""
+    return NozzleDesign.from_engine(create_falcon9_first_stage().engine)
+
+
 def run_simulation(inputs):
     """Corre a subida com os inputs dados. Levanta ValueError se os inputs forem inválidos."""
     mission = STARLINK_MISSION
@@ -87,6 +93,9 @@ def to_gui_data(run):
     y_max = max(float(r.y.max()), 1.0)
     trajectory_xy = [(float(x) / x_max, float(y) / y_max) for x, y in zip(r.x, r.y)]
 
+    nozzle = NozzleDesign.from_engine(run.vehicle.engine)
+    chamber_pressure = nozzle.nominal_chamber_pressure * r.throttle
+
     events = {"Liftoff": 0.0, "Max Q": m.max_q.time, "MECO": m.meco.time}
     event_points = {
         "Max Q": (m.max_q.downrange / x_max, m.max_q.altitude / y_max),
@@ -107,6 +116,10 @@ def to_gui_data(run):
         "drag_N": r.drag.tolist(),
         "dynamic_pressure_Pa": r.dynamic_pressure.tolist(),
         "flight_path_angle_deg": np.degrees(r.flight_path_angle).tolist(),
+        "ambient_pressure_Pa": r.pressure.tolist(),
+        "engines_active": r.engines_active.tolist(),
+        "chamber_pressure_Pa": chamber_pressure.tolist(),                          # por motor
+        "exit_pressure_Pa": (chamber_pressure * nozzle.exit_pressure_ratio).tolist(),
         # Não vão para o CSV (não são listas de números):
         "trajectory_xy": trajectory_xy,
         "events": events,

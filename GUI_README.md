@@ -11,6 +11,10 @@ para o MECO; *Reset* repõe os valores por defeito.
 fator de carga e estrangulamento, balanço de Δv, e um resumo em texto (com a comparação com os dados reais,
 quando preenchidos). *Export CSV* grava as séries temporais completas.
 
+**Engine** — corte de secção (axissimétrico) de um Merlin 1D colorido por temperatura, pressão, densidade, Mach ou
+velocidade, que acompanha a reprodução: estrangulamento, pressão ambiente, estado da pluma (sub ou sobre-expandido,
+risco de descolamento) e valores de câmara, garganta e saída. A pluma é um esquema. Modelo em `physics/nozzle.py`.
+
 Instalar e executar (a partir da raiz do projeto):
 ```bash
 pip install -r requirements-gui.txt

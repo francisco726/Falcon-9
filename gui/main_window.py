@@ -9,6 +9,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 
 from gui import runner
+from gui.engine_view import EngineView
 
 BLUE = "#1685B9"
 GRAY = "#9AA9B8"
@@ -124,7 +125,8 @@ class MainWindow(QMainWindow):
         brand.addWidget(t); brand.addWidget(sub); head.addLayout(brand); head.addStretch()
         self.status=QLabel("●  READY"); self.status.setObjectName("status"); head.addWidget(self.status); root.addLayout(head)
         tabs=QTabWidget(); root.addWidget(tabs,1)
-        mission=QWidget(); analysis=QWidget(); tabs.addTab(mission,"  Mission Control  "); tabs.addTab(analysis,"  Flight Analysis  ")
+        mission=QWidget(); analysis=QWidget(); self.engine_view=EngineView(runner.default_nozzle())
+        tabs.addTab(mission,"  Mission Control  "); tabs.addTab(analysis,"  Flight Analysis  "); tabs.addTab(self.engine_view,"  Engine  ")
         ml=QVBoxLayout(mission); ml.setContentsMargins(12,12,12,12); ml.setSpacing(11)
         config=QFrame(); config.setObjectName("panel"); cl=QHBoxLayout(config); cl.setContentsMargins(12,8,12,8)
         for label in ["VEHICLE  Falcon 9 Block 5","STAGE  First stage","ENGINES  9 × Merlin 1D","TARGET  MECO"]:
@@ -220,6 +222,7 @@ class MainWindow(QMainWindow):
         for k,v in vals.items(): self.metrics[k].set_value(v)
         markers=[(*xy,name) for name,xy in d["event_points"].items() if self._t[i]>=d["events"][name]]
         self.scene.set_points(d["trajectory_xy"][:i+1],markers); self.update_events(self._t[i])
+        self.engine_view.update_frame(d["throttle"][i],d["ambient_pressure_Pa"][i],self._t[i],d["altitude_m"][i])
     def update_events(self,now):
         names=self.results["events"] if self.results else {"Liftoff":None,"Max Q":None,"MECO":None}; parts=[]
         for name,tm in names.items():
@@ -246,7 +249,7 @@ class MainWindow(QMainWindow):
         for m in self.metrics.values(): m.set_value("—")
         for p in self.plotpanels.values(): p.empty()
         self.summary.setPlainText("Run the simulation to see the summary.")
-        self.set_inputs(runner.default_inputs()); self.update_events(None); self.set_status("●  READY"); self.export.setEnabled(False)
+        self.set_inputs(runner.default_inputs()); self.update_events(None); self.engine_view.set_idle(); self.set_status("●  READY"); self.export.setEnabled(False)
     def export_csv(self):
         if not self.results:return
         file,_=QFileDialog.getSaveFileName(self,"Export flight data","falcon9_results.csv","CSV (*.csv)")
